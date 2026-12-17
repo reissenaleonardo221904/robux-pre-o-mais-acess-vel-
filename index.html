@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Robux</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-2: #111c33;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #00e676;
+      --accent-hover: #00c864;
+      --gold: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 60px;
+    }
+
+    .container { max-width: 780px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 24px; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .robux { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .price { font-size: 20px; font-weight: 800; color: var(--accent); margin-bottom: 12px; }
+
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      color: #04130a;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: var(--accent-hover); }
+
+    .btn-sec {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sec:hover { border-color: var(--accent); }
+
+    .btn-wa {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-del {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .steps {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .steps strong { color: var(--text); }
+    .steps ul { padding-left: 18px; margin-top: 6px; }
+
+    /* Botão escondido no rodapé */
+    .secret-admin-btn {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      background: transparent;
+      border: none;
+      color: #1e293b;
+      font-size: 16px;
+      cursor: pointer;
+      opacity: 0.25;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    .secret-admin-btn:hover { opacity: 0.85; color: var(--muted); }
+
+    /* Modais */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.88);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-sm { max-width: 440px; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .input:focus { outline: none; border-color: var(--accent); }
+
+    .step-window {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .step-window.gold-border {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.05);
+    }
+    .step-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .step-window.gold-border .step-title { color: var(--gold); }
+    .step-window p {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      white-space: nowrap;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(0, 230, 118, 0.14);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--accent); }
+
+    .lead-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .lead-info strong { font-size: 15px; display: block; margin-bottom: 3px; }
+    .lead-info span { font-size: 12px; color: var(--muted); display: block; }
+    .lead-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .add-box {
+      background: var(--bg);
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .add-box.open { display: block; }
+    .add-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .err { color: var(--danger); font-size: 12px; margin-bottom: 10px; display: none; }
+    .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 24px 0; }
+    .pkg-pill {
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+      color: var(--accent);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">ENTREGA RÁPIDA • PIX DIRETO</div>
+      <h1>Escolha seu pacote de Robux</h1>
+      <p>Selecione o pacote, preencha seus dados obrigatórios e siga o passo a passo para ir ao WhatsApp.</p>
+    </header>
+
+    <div class="grid" id="catalogo"></div>
+
+    <div class="steps">
+      <strong>Como funciona:</strong>
+      <ul>
+        <li>Escolha o pacote e clique em <strong>Quero este</strong>.</li>
+        <li>Preencha <strong>nome completo</strong>, <strong>nick do Roblox</strong> e <strong>número de celular</strong>.</li>
+        <li>Confira as orientações de confirmação e indicação e siga para o WhatsApp.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Botão escondido de acesso ADM -->
+  <button class="secret-admin-btn" id="btnOpenAdmin" title="Acesso restrito">🔒</button>
+
+  <!-- Modal Etapa 1: Dados Obrigatórios -->
+  <div class="overlay" id="pedidoOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong>Seus Dados do Pedido</strong>
+        <button class="btn-sec" onclick="fecharModais()">Cancelar</button>
+      </div>
+      <div class="pkg-pill" id="pedidoResumoPacote"></div>
+      <div class="err" id="pedidoErr">Preencha nome completo, nick do Roblox e número de celular.</div>
+
+      <label class="field-label" for="clienteNomeCompleto">Nome completo *</label>
+      <input type="text" id="clienteNomeCompleto" class="input" placeholder="Ex: João da Silva" autocomplete="name" />
+
+      <label class="field-label" for="clienteNick">Nick do Roblox *</label>
+      <input type="text" id="clienteNick" class="input" placeholder="Ex: player123" autocomplete="off" />
+
+      <label class="field-label" for="clienteCelular">Número de celular *</label>
+      <input type="tel" id="clienteCelular" class="input" placeholder="Ex: 11999999999" autocomplete="tel" />
+
+      <label class="field-label" for="clienteIndicacao">Nick de quem indicou (opcional)</label>
+      <input type="text" id="clienteIndicacao" class="input" placeholder="Ex: nick_do_amigo" autocomplete="off" />
+
+      <button class="btn" onclick="avancarParaPassoAPasso()">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- Modal Etapa 2: Duas Janelas de Passo a Passo -->
+  <div class="overlay" id="passosOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong>Avisos Importantes</strong>
+        <button class="btn-sec" onclick="fecharModais()">Fechar</button>
+      </div>
+
+      <div class="step-window">
+        <div class="step-title">Passo 1 • Confirmação e Entrega</div>
+        <p>
+          Assim que você fizer o pagamento, <strong>avise o vendedor</strong> no WhatsApp. E assim que os <strong>Robux caírem na conta do jogo</strong>, avise também para concluirmos o atendimento.
+        </p>
+      </div>
+
+      <div class="step-window gold-border">
+        <div class="step-title">Passo 2 • Indicação pelo seu Nick</div>
+        <p>
+          Pessoas que aparecerem com a sua indicação — informando o <strong>seu nick do Roblox</strong> — contam para você ganhar <strong>25 Robux a cada 3 pessoas</strong> indicadas.
+        </p>
+      </div>
+
+      <button class="btn" onclick="enviarParaWhatsapp()">Ir para o WhatsApp agora →</button>
+    </div>
+  </div>
+
+  <!-- Modal de Login -->
+  <div class="overlay" id="loginOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong>Acesso Administrador</strong>
+        <button class="btn-sec" onclick="fecharModais()">Fechar</button>
+      </div>
+      <div class="err" id="loginErr">Usuário ou senha incorretos.</div>
+      <input type="text" id="loginUser" class="input" placeholder="Usuário" autocomplete="off" />
+      <input type="password" id="loginPass" class="input" placeholder="Senha" />
+      <button class="btn" onclick="fazerLogin()">Entrar</button>
+    </div>
+  </div>
+
+  <!-- Painel Gerenciador de Leads -->
+  <div class="overlay" id="adminOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size:18px;">Gerenciador de Leads</strong>
+          <div style="font-size:12px; color:var(--muted);" id="loggedUserLabel"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-sec" onclick="toggleAddBox()">+ Novo Pedido</button>
+          <button class="btn-sec" onclick="sairAdmin()">Sair</button>
+        </div>
+      </div>
+
+      <div class="add-box" id="addBox">
+        <div style="font-size:13px; font-weight:700; margin-bottom:10px;">Adicionar pedido manual</div>
+        <div class="add-row">
+          <input type="text" id="addNomeCompleto" class="input" placeholder="Nome completo" />
+          <input type="text" id="addNick" class="input" placeholder="Nick do Roblox" />
+          <input type="text" id="addWa" class="input" placeholder="Celular (ex: 11999999999)" />
+          <select id="addPacote" class="input"></select>
+        </div>
+        <button class="btn" style="padding:9px;" onclick="adicionarLeadManual()">Salvar na aba Novos</button>
+      </div>
+
+      <div class="tabs" id="adminTabs">
+        <button class="tab-btn active" data-tab="resumo" onclick="trocarAba('resumo')">📊 Visitas & Resumo</button>
+        <button class="tab-btn" data-tab="novos" onclick="trocarAba('novos')">🆕 Novos (<span id="cnt-novos">0</span>)</button>
+        <button class="tab-btn" data-tab="andamento" onclick="trocarAba('andamento')">⏳ Andamento / Pix (<span id="cnt-andamento">0</span>)</button>
+        <button class="tab-btn" data-tab="confirmacao" onclick="trocarAba('confirmacao')">🔎 Aguard. Confirmação (<span id="cnt-confirmacao">0</span>)</button>
+        <button class="tab-btn" data-tab="finalizados" onclick="trocarAba('finalizados')">✅ Finalizados (<span id="cnt-finalizados">0</span>)</button>
+      </div>
+
+      <div id="tabContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const MEU_WHATSAPP = "5511992478077";
+
+    const PACOTES = [
+      { qtd: "25 Robux", preco: "R$ 5,00", valor: 5, desc: "Ideal para teste rápido", tag: "" },
+      { qtd: "100 Robux", preco: "R$ 13,00", valor: 13, desc: "Entrega combinada no Whats", tag: "" },
+      { qtd: "200 Robux", preco: "R$ 23,00", valor: 23, desc: "Ótimo para acessórios", tag: "" },
+      { qtd: "400 Robux", preco: "R$ 37,00", valor: 37, desc: "O mais procurado", tag: "MAIS VENDIDO" },
+      { qtd: "500 Robux", preco: "R$ 48,00", valor: 48, desc: "Para skins e gamepasses", tag: "" },
+      { qtd: "1.000 Robux", preco: "R$ 85,00", valor: 85, desc: "Melhor custo-benefício", tag: "PROMO" }
+    ];
+
+    const USUARIOS_ADM = [
+      { user: "ADMleonardo", pass: "eusouprospero", role: "Admin Principal" },
+      { user: "Ajuda", pass: "Ajuda1", role: "Atendimento (Secundário)" }
+    ];
+
+    const STORAGE_KEYS = {
+      VISITAS: "robux_visitas_v1",
+      LEADS: "robux_leads_v1",
+      SESSION: "robux_adm_session_v1"
+    };
+
+    let abaAtual = "resumo";
+    let pacoteSelecionadoIdx = null;
+    let rascunhoPedido = null;
+
+    function registrarVisita() {
+      const v = parseInt(localStorage.getItem(STORAGE_KEYS.VISITAS) || "0", 10) + 1;
+      localStorage.setItem(STORAGE_KEYS.VISITAS, String(v));
+    }
+
+    function getLeads() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.LEADS) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveLeads(leads) {
+      localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
+    }
+
+    function formatarCelularWa(raw) {
+      const digits = (raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      return digits.startsWith("55") ? digits : "55" + digits;
+    }
+
+    // Renderiza catálogo
+    const grid = document.getElementById("catalogo");
+    const selectPacote = document.getElementById("addPacote");
+
+    PACOTES.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div>
+          ${item.tag ? `<div class="tag">${item.tag}</div>` : ""}
+          <div class="robux">${item.qtd}</div>
+          <div class="desc">${item.desc}</div>
+        </div>
+        <div>
+          <div class="price">${item.preco}</div>
+          <button class="btn" onclick="abrirModalPedido(${idx})">Quero este</button>
+        </div>
+      `;
+      grid.appendChild(card);
+
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${item.qtd} - ${item.preco}`;
+      selectPacote.appendChild(opt);
+    });
+
+    function abrirModalPedido(idx) {
+      pacoteSelecionadoIdx = idx;
+      const item = PACOTES[idx];
+      document.getElementById("pedidoResumoPacote").textContent = `${item.qtd} — ${item.preco}`;
+      document.getElementById("pedidoErr").style.display = "none";
+      document.getElementById("clienteNomeCompleto").value = "";
+      document.getElementById("clienteNick").value = "";
+      document.getElementById("clienteCelular").value = "";
+      document.getElementById("clienteIndicacao").value = "";
+      document.getElementById("pedidoOverlay").classList.add("open");
+      setTimeout(() => document.getElementById("clienteNomeCompleto").focus(), 100);
+    }
+
+    function avancarParaPassoAPasso() {
+      const nomeCompleto = document.getElementById("clienteNomeCompleto").value.trim();
+      const nick = document.getElementById("clienteNick").value.trim();
+      const celularDigits = document.getElementById("clienteCelular").value.replace(/\D/g, "");
+      const indicacao = document.getElementById("clienteIndicacao").value.trim();
+
+      if (!nomeCompleto || !nick || celularDigits.length < 10) {
+        document.getElementById("pedidoErr").style.display = "block";
+        return;
+      }
+
+      const item = PACOTES[pacoteSelecionadoIdx];
+      rascunhoPedido = {
+        id: Date.now(),
+        nomeCompleto,
+        nick,
+        whatsapp: formatarCelularWa(celularDigits),
+        indicacao,
+        pacote: item.qtd,
+        preco: item.preco,
+        valor: item.valor,
+        status: "novos",
+        data: new Date().toLocaleString("pt-BR")
+      };
+
+      document.getElementById("pedidoOverlay").classList.remove("open");
+      document.getElementById("passosOverlay").classList.add("open");
+    }
+
+    function enviarParaWhatsapp() {
+      if (!rascunhoPedido) return;
+
+      const leads = getLeads();
+      leads.unshift(rascunhoPedido);
+      saveLeads(leads);
+
+      const linhaIndicacao = rascunhoPedido.indicacao
+        ? `\nIndicado pelo nick: *${rascunhoPedido.indicacao}*`
+        : "";
+
+      const msg = encodeURIComponent(
+        `Fala! Quero comprar o pacote de *${rascunhoPedido.pacote}* (${rascunhoPedido.preco}).\n` +
+        `Nome completo: *${rascunhoPedido.nomeCompleto}*\n` +
+        `Nick no Roblox: *${rascunhoPedido.nick}*\n` +
+        `Celular: *${rascunhoPedido.whatsapp}*${linhaIndicacao}\n\n` +
+        `Li os avisos: vou avisar quando pagar e quando os Robux caírem na conta.`
+      );
+
+      const url = `https://wa.me/${MEU_WHATSAPP}?text=${msg}`;
+      rascunhoPedido = null;
+      fecharModais();
+      window.open(url, "_blank");
+    }
+
+    // Login e abertura do painel escondido
+    document.getElementById("btnOpenAdmin").addEventListener("click", abrirAcessoAdmin);
+
+    function abrirAcessoAdmin() {
+      const sess = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+      if (sess) {
+        mostrarPainelAdmin(JSON.parse(sess));
+      } else {
+        document.getElementById("loginErr").style.display = "none";
+        document.getElementById("loginOverlay").classList.add("open");
+      }
+    }
+
+    function fecharModais() {
+      document.getElementById("pedidoOverlay").classList.remove("open");
+      document.getElementById("passosOverlay").classList.remove("open");
+      document.getElementById("loginOverlay").classList.remove("open");
+      document.getElementById("adminOverlay").classList.remove("open");
+    }
+
+    function fazerLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      const found = USUARIOS_ADM.find(x => x.user === u && x.pass === p);
+
+      if (!found) {
+        document.getElementById("loginErr").style.display = "block";
+        return;
+      }
+
+      sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ user: found.user, role: found.role }));
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
+      document.getElementById("loginOverlay").classList.remove("open");
+      mostrarPainelAdmin(found);
+    }
+
+    function sairAdmin() {
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+      fecharModais();
+    }
+
+    function mostrarPainelAdmin(sess) {
+      document.getElementById("loggedUserLabel").textContent = `Logado como: ${sess.user} (${sess.role})`;
+      document.getElementById("adminOverlay").classList.add("open");
+      renderAdmin();
+    }
+
+    function toggleAddBox() {
+      document.getElementById("addBox").classList.toggle("open");
+    }
+
+    function adicionarLeadManual() {
+      const nomeCompleto = document.getElementById("addNomeCompleto").value.trim() || "Cliente WhatsApp";
+      const nick = document.getElementById("addNick").value.trim() || "SemNick";
+      const wa = formatarCelularWa(document.getElementById("addWa").value);
+      const item = PACOTES[parseInt(document.getElementById("addPacote").value, 10)];
+
+      const leads = getLeads();
+      leads.unshift({
+        id: Date.now(),
+        nomeCompleto,
+        nick,
+        whatsapp: wa,
+        indicacao: "",
+        pacote: item.qtd,
+        preco: item.preco,
+        valor: item.valor,
+        status: "novos",
+        data: new Date().toLocaleString("pt-BR")
+      });
+      saveLeads(leads);
+
+      document.getElementById("addNomeCompleto").value = "";
+      document.getElementById("addNick").value = "";
+      document.getElementById("addWa").value = "";
+      document.getElementById("addBox").classList.remove("open");
+      abaAtual = "novos";
+      renderAdmin();
+    }
+
+    function trocarAba(aba) {
+      abaAtual = aba;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === aba);
+      });
+      renderAdmin();
+    }
+
+    function moverLead(id, novoStatus) {
+      const leads = getLeads().map(l => l.id === id ? { ...l, status: novoStatus } : l);
+      saveLeads(leads);
+      renderAdmin();
+    }
+
+    function excluirLead(id) {
+      if (!confirm("Remover este pedido do gerenciador?")) return;
+      saveLeads(getLeads().filter(l => l.id !== id));
+      renderAdmin();
+    }
+
+    function contarIndicacoesPorNick(leads, nickAlvo) {
+      if (!nickAlvo) return 0;
+      const alvo = nickAlvo.toLowerCase();
+      return leads.filter(l => (l.indicacao || "").toLowerCase() === alvo).length;
+    }
+
+    function renderAdmin() {
+      const leads = getLeads();
+      const visitas = parseInt(localStorage.getItem(STORAGE_KEYS.VISITAS) || "0", 10);
+
+      const grupos = {
+        novos: leads.filter(l => l.status === "novos"),
+        andamento: leads.filter(l => l.status === "andamento"),
+        confirmacao: leads.filter(l => l.status === "confirmacao"),
+        finalizados: leads.filter(l => l.status === "finalizados")
+      };
+
+      document.getElementById("cnt-novos").textContent = grupos.novos.length;
+      document.getElementById("cnt-andamento").textContent = grupos.andamento.length;
+      document.getElementById("cnt-confirmacao").textContent = grupos.confirmacao.length;
+      document.getElementById("cnt-finalizados").textContent = grupos.finalizados.length;
+
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === abaAtual);
+      });
+
+      const container = document.getElementById("tabContent");
+
+      if (abaAtual === "resumo") {
+        const totalVendido = grupos.finalizados.reduce((acc, l) => acc + (Number(l.valor) || 0), 0);
+        container.innerHTML = `
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Visitas no Catálogo</div>
+              <div class="stat-val">${visitas}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total de Pedidos</div>
+              <div class="stat-val">${leads.length}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pedidos Finalizados</div>
+              <div class="stat-val">${grupos.finalizados.length}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Faturamento (Finalizados)</div>
+              <div class="stat-val" style="color:var(--gold);">R$ ${totalVendido.toFixed(2).replace(".", ",")}</div>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.5;">
+            Regra de indicação: a cada <strong>3 pessoas</strong> que informarem o nick de um cliente, esse cliente ganha <strong>25 Robux</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      const lista = grupos[abaAtual] || [];
+      if (lista.length === 0) {
+        container.innerHTML = `<div class="empty">Nenhum cliente nesta aba no momento.</div>`;
+        return;
+      }
+
+      container.innerHTML = lista.map(l => {
+        const numeroWa = l.whatsapp || MEU_WHATSAPP;
+        const msgWa = encodeURIComponent(`Fala ${l.nomeCompleto}! Sobre seu pedido de *${l.pacote}* (${l.preco}) para o nick *${l.nick}*:`);
+        const waLink = `https://wa.me/${numeroWa}?text=${msgWa}`;
+        const qtdIndicacoes = contarIndicacoesPorNick(leads, l.nick);
+        const bonusRobux = Math.floor(qtdIndicacoes / 3) * 25;
+
+        let botoesMover = "";
+        if (abaAtual === "novos") {
+          botoesMover = `<button class="btn-sec" onclick="moverLead(${l.id}, 'andamento')">→ Andamento (Pix)</button>`;
+        } else if (abaAtual === "andamento") {
+          botoesMover = `<button class="btn-sec" onclick="moverLead(${l.id}, 'confirmacao')">→ Aguard. Confirmação</button>`;
+        } else if (abaAtual === "confirmacao") {
+          botoesMover = `<button class="btn-sec" onclick="moverLead(${l.id}, 'finalizados')">→ Finalizar</button>`;
+        }
+
+        return `
+          <div class="lead-card">
+            <div class="lead-info">
+              <strong>${l.nomeCompleto} — Nick: ${l.nick} (${l.pacote} • ${l.preco})</strong>
+              <span>Celular: ${l.whatsapp || "Não informado"} • Data: ${l.data}</span>
+              <span>Indicações recebidas pelo nick: <strong>${qtdIndicacoes}</strong> (Bônus acumulado: <strong>${bonusRobux} Robux</strong>)${l.indicacao ? ` • Veio por: <strong>${l.indicacao}</strong>` : ""}</span>
+            </div>
+            <div class="lead-actions">
+              <a class="btn-wa" href="${waLink}" target="_blank">WhatsApp</a>
+              ${botoesMover}
+              <button class="btn-del" onclick="excluirLead(${l.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    registrarVisita();
+    if (window.location.hash === "#admin") {
+      abrirAcessoAdmin();
+    }
